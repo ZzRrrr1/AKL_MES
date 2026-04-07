@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ktg.mes.dv.mapper.DvMaintenRecordMapper">
+    
+    <resultMap type="DvMaintenRecord" id="DvMaintenRecordResult">
+        <result property="recordId"    column="record_id"    />
+        <result property="planId"    column="plan_id"    />
+        <result property="planCode"    column="plan_code"    />
+        <result property="planName"    column="plan_name"    />
+        <result property="planType"    column="plan_type"    />
+        <result property="machineryId"    column="machinery_id"    />
+        <result property="machineryCode"    column="machinery_code"    />
+        <result property="machineryName"    column="machinery_name"    />
+        <result property="machineryBrand"    column="machinery_brand"    />
+        <result property="machinerySpec"    column="machinery_spec"    />
+        <result property="maintenTime"    column="mainten_time"    />
+        <result property="userId"    column="user_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="deptName"    column="dept_name"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="completeDesc"    column="complete_desc"    />
+        <result property="attr1"    column="attr1"    />
+        <result property="attr2"    column="attr2"    />
+        <result property="attr3"    column="attr3"    />
+        <result property="attr4"    column="attr4"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="com.ktg.mes.dv.domain.DvMaintenRecordExport" id="DvMaintenRecordExportResult">
+        <result property="recordId"    column="record_id"    />
+        <result property="machineryCode"    column="machinery_code"    />
+        <result property="maintenTime"    column="mainten_time"    />
+        <result property="actualTime"    column="actual_time"    />
+        <result property="subjectContent"    column="subject_content"    />
+        <result property="cycleType"    column="cycle_type"    />
+        <result property="deptName"    column="dept_name"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="remark"    column="remark"    />
+        <result property="completeDesc"    column="complete_desc"    />
+        <result property="machineryName"    column="machinery_name"    />
+        <result property="machinerySpec"    column="machinery_spec"    />
+    </resultMap>
+
+    <sql id="selectDvMaintenRecordVo">
+        select r.record_id, r.plan_id, r.plan_code, r.plan_name, r.plan_type, r.machinery_id, r.machinery_code, r.machinery_name, r.machinery_brand, r.machinery_spec, r.mainten_time, r.user_id, r.user_name, r.nick_name, r.dept_name, r.status, r.remark, r.complete_desc, r.attr1, r.attr2, r.attr3, r.attr4, r.create_by, r.create_time, r.update_by, r.update_time from dv_mainten_record r
+    </sql>
+
+    <select id="selectDvMaintenRecordList" parameterType="DvMaintenRecord" resultMap="DvMaintenRecordResult">
+        <include refid="selectDvMaintenRecordVo"/>
+        <where>  
+            <if test="planId != null "> and r.plan_id = #{planId}</if>
+            <if test="planCode != null  and planCode != ''"> and r.plan_code = #{planCode}</if>
+            <if test="planName != null  and planName != ''"> and r.plan_name like concat('%', #{planName}, '%')</if>
+            <if test="planType != null  and planType != ''"> and r.plan_type = #{planType}</if>
+            <if test="machineryId != null "> and r.machinery_id = #{machineryId}</if>
+            <if test="machineryCode != null  and machineryCode != ''"> and r.machinery_code = #{machineryCode}</if>
+            <if test="machineryName != null  and machineryName != ''"> and r.machinery_name like concat('%', #{machineryName}, '%')</if>
+            <if test="machineryBrand != null  and machineryBrand != ''"> and r.machinery_brand = #{machineryBrand}</if>
+            <if test="machinerySpec != null  and machinerySpec != ''"> and r.machinery_spec = #{machinerySpec}</if>
+            <if test="maintenTime != null "> and r.mainten_time = #{maintenTime}</if>
+            <if test="userId != null "> and r.user_id = #{userId}</if>
+            <if test="userName != null  and userName != ''"> and r.user_name like concat('%', #{userName}, '%')</if>
+            <if test="nickName != null  and nickName != ''"> and r.nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="status != null  and status != ''"> and r.status = #{status}</if>
+        </where>
+        order by r.create_time desc
+    </select>
+    
+    <select id="selectDvMaintenRecordByRecordId" parameterType="Long" resultMap="DvMaintenRecordResult">
+        <include refid="selectDvMaintenRecordVo"/>
+        where r.record_id = #{recordId}
+    </select>
+
+    <select id="selectMaintenRecordExportList" parameterType="DvMaintenRecord" resultMap="DvMaintenRecordExportResult">
+        select
+            r.record_id,
+            r.machinery_code,
+            r.mainten_time,
+            NOW() as actual_time,
+            l.subject_content,
+            r.plan_name as cycle_type,
+            d.dept_name,
+            r.nick_name,
+            r.remark,
+            r.complete_desc,
+            r.machinery_name,
+            r.machinery_spec
+        from dv_mainten_record r
+        left join dv_mainten_record_line l on r.record_id = l.record_id
+        left join sys_user u on r.user_id = u.user_id
+        left join sys_dept d on u.dept_id = d.dept_id
+        <where>
+            <if test="planId != null "> and r.plan_id = #{planId}</if>
+            <if test="planCode != null  and planCode != ''"> and r.plan_code = #{planCode}</if>
+            <if test="planName != null  and planName != ''"> and r.plan_name like concat('%', #{planName}, '%')</if>
+            <if test="planType != null  and planType != ''"> and r.plan_type = #{planType}</if>
+            <if test="machineryId != null "> and r.machinery_id = #{machineryId}</if>
+            <if test="machineryCode != null  and machineryCode != ''"> and r.machinery_code = #{machineryCode}</if>
+            <if test="machineryName != null  and machineryName != ''"> and r.machinery_name like concat('%', #{machineryName}, '%')</if>
+            <if test="machineryBrand != null  and machineryBrand != ''"> and r.machinery_brand = #{machineryBrand}</if>
+            <if test="machinerySpec != null  and machinerySpec != ''"> and r.machinery_spec = #{machinerySpec}</if>
+            <if test="maintenTime != null "> and r.mainten_time = #{maintenTime}</if>
+            <if test="userId != null "> and r.user_id = #{userId}</if>
+            <if test="userName != null  and userName != ''"> and r.user_name like concat('%', #{userName}, '%')</if>
+            <if test="nickName != null  and nickName != ''"> and r.nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="status != null  and status != ''"> and r.status = #{status}</if>
+        </where>
+        order by r.record_id, l.line_id
+    </select>
+        
+    <insert id="insertDvMaintenRecord" parameterType="DvMaintenRecord" useGeneratedKeys="true" keyProperty="recordId">
+        insert into dv_mainten_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="planId != null">plan_id,</if>
+            <if test="planCode != null">plan_code,</if>
+            <if test="planName != null">plan_name,</if>
+            <if test="planType != null">plan_type,</if>
+            <if test="machineryId != null">machinery_id,</if>
+            <if test="machineryCode != null and machineryCode != ''">machinery_code,</if>
+            <if test="machineryName != null and machineryName != ''">machinery_name,</if>
+            <if test="machineryBrand != null">machinery_brand,</if>
+            <if test="machinerySpec != null">machinery_spec,</if>
+            <if test="maintenTime != null">mainten_time,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="nickName != null">nick_name,</if>
+            <if test="deptName != null and deptName != ''">dept_name,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="completeDesc != null and completeDesc != ''">complete_desc,</if>
+            <if test="attr1 != null">attr1,</if>
+            <if test="attr2 != null">attr2,</if>
+            <if test="attr3 != null">attr3,</if>
+            <if test="attr4 != null">attr4,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="planId != null">#{planId},</if>
+            <if test="planCode != null">#{planCode},</if>
+            <if test="planName != null">#{planName},</if>
+            <if test="planType != null">#{planType},</if>
+            <if test="machineryId != null">#{machineryId},</if>
+            <if test="machineryCode != null and machineryCode != ''">#{machineryCode},</if>
+            <if test="machineryName != null and machineryName != ''">#{machineryName},</if>
+            <if test="machineryBrand != null">#{machineryBrand},</if>
+            <if test="machinerySpec != null">#{machinerySpec},</if>
+            <if test="maintenTime != null">#{maintenTime},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="nickName != null">#{nickName},</if>
+            <if test="deptName != null and deptName != ''">#{deptName},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="completeDesc != null and completeDesc != ''">#{completeDesc},</if>
+            <if test="attr1 != null">#{attr1},</if>
+            <if test="attr2 != null">#{attr2},</if>
+            <if test="attr3 != null">#{attr3},</if>
+            <if test="attr4 != null">#{attr4},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDvMaintenRecord" parameterType="DvMaintenRecord">
+        update dv_mainten_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="planId != null">plan_id = #{planId},</if>
+            <if test="planCode != null">plan_code = #{planCode},</if>
+            <if test="planName != null">plan_name = #{planName},</if>
+            <if test="planType != null">plan_type = #{planType},</if>
+            <if test="machineryId != null">machinery_id = #{machineryId},</if>
+            <if test="machineryCode != null and machineryCode != ''">machinery_code = #{machineryCode},</if>
+            <if test="machineryName != null and machineryName != ''">machinery_name = #{machineryName},</if>
+            <if test="machineryBrand != null">machinery_brand = #{machineryBrand},</if>
+            <if test="machinerySpec != null">machinery_spec = #{machinerySpec},</if>
+            <if test="maintenTime != null">mainten_time = #{maintenTime},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="userName != null">user_name = #{userName},</if>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="deptName != null">dept_name = #{deptName},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="completeDesc != null">complete_desc = #{completeDesc},</if>
+            <if test="attr1 != null">attr1 = #{attr1},</if>
+            <if test="attr2 != null">attr2 = #{attr2},</if>
+            <if test="attr3 != null">attr3 = #{attr3},</if>
+            <if test="attr4 != null">attr4 = #{attr4},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where record_id = #{recordId}
+    </update>
+
+    <delete id="deleteDvMaintenRecordByRecordId" parameterType="Long">
+        delete from dv_mainten_record where record_id = #{recordId}
+    </delete>
+
+    <delete id="deleteDvMaintenRecordByRecordIds" parameterType="String">
+        delete from dv_mainten_record where record_id in 
+        <foreach item="recordId" collection="array" open="(" separator="," close=")">
+            #{recordId}
+        </foreach>
+    </delete>
+</mapper>
